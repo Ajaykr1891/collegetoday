@@ -1,0 +1,92 @@
+// Prisma schema for College Today (MySQL).
+//
+// This is the FOUNDATION only: a small set of tables the first features need.
+// More tables (applications, commissions, agreements, documents...) are added
+// in later tasks, one migration at a time.
+//
+// Nothing here connects to a database until you set DATABASE_URL in .env
+// (see README.md). Run `npm run db:generate` after changing this file.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider     = "mysql"
+  url          = env("DATABASE_URL")
+  relationMode = "prisma"
+}
+
+enum Role {
+  ADMIN
+  COUNSELLOR
+  STUDENT
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  COUNSELLING
+  APPLIED
+  ADMITTED
+  CLOSED
+}
+
+/// Staff and students share one table; `role` decides what they can access.
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  phone        String?
+  passwordHash String? /// never store plain passwords
+  role         Role     @default(STUDENT)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  assignedEnquiries Enquiry[]
+
+  @@index([role])
+}
+
+/// A lead coming from the website enquiry form.
+model Enquiry {
+  id           String        @id @default(cuid())
+  fullName     String
+  phone        String
+  email        String
+  course       String
+  city         String
+  message      String?       @db.Text
+  status       EnquiryStatus @default(NEW)
+  source       String? /// e.g. "home-form", "contact-page"
+  assignedToId String?
+  assignedTo   User?         @relation(fields: [assignedToId], references: [id])
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([status])
+  @@index([assignedToId])
+  @@index([createdAt])
+}
+
+/// A college or university listing.
+model College {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  city      String
+  state     String
+  type      String?
+  website   String?
+  source    String? /// where the listing came from (e.g. an official list)
+
+  /// True ONLY when College Today holds a signed written agreement with this
+  /// college. Never show "partner" on the website unless this is true.
+  hasAgreement Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([state])
+  @@index([city])
+}
