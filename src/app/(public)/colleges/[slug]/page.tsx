@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Card } from "@/components/ui/Card";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { colleges, demoColleges } from "@/data/colleges";
-import { getCollegeBySlug, relatedColleges } from "@/data/college-queries";
+import { getCollegeBySlug, getState, relatedColleges } from "@/data/college-queries";
 import { slugify } from "@/lib/slug";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -49,7 +49,8 @@ export default async function CollegeDetailsPage({ params }: Props) {
       crumbs={[
         { label: "Home", href: "/" },
         { label: "Colleges", href: "/colleges" },
-        { label: college.state, href: `/colleges/state/${slugify(college.state)}` },
+        // Demo colleges can sit in a state that has no real listings, so no state page exists for them.
+        { label: college.state, href: getState(slugify(college.state)) ? `/colleges/state/${slugify(college.state)}` : undefined },
         { label: college.name },
       ]}
       main={
