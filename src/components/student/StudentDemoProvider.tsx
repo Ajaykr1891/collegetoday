@@ -33,8 +33,23 @@ export function useStudentDemo() {
   return v;
 }
 
-export function StudentDemoProvider({ children }: { children: React.ReactNode }) {
-  const [profile, setProfile] = useState(demoProfile);
+/**
+ * `identity` is the real signed-in student. Their own name, email and phone replace the sample ones, and the other
+ * personal fields start empty, so nobody sees an invented person's details under their own name.
+ * The lists below (education, saved colleges, notifications) are still sample data until they are built on the database.
+ */
+export function StudentDemoProvider({
+  children,
+  identity,
+}: {
+  children: React.ReactNode;
+  identity?: { name: string; email: string; phone: string | null };
+}) {
+  const [profile, setProfile] = useState<DemoProfile>(
+    identity
+      ? { fullName: identity.name, email: identity.email, phone: (identity.phone ?? "").replace(/^\+91/, ""), city: "", state: "", guardianName: "", guardianPhone: "" }
+      : demoProfile,
+  );
   const [education, setEducation] = useState(demoEducation);
   const [saved, setSaved] = useState(demoSavedSlugs);
   const [preferred, setPreferred] = useState(demoPreferredSlugs);

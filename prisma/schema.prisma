@@ -12,15 +12,31 @@ generator client {
 }
 
 datasource db {
-  provider     = "mysql"
-  url          = env("DATABASE_URL")
-  relationMode = "prisma"
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  // Only `prisma migrate dev` uses this (a scratch database for checking migrations). It is never set on the live server.
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+  relationMode      = "prisma"
 }
 
 enum Role {
   ADMIN
   COUNSELLOR
   STUDENT
+}
+
+/// DISABLED users cannot sign in. We disable instead of deleting so history stays intact.
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+/// How a person agreed to be contacted. One record per channel.
+enum ConsentChannel {
+  CALL
+  WHATSAPP
+  SMS
+  EMAIL
 }
 
 enum EnquiryStatus {
@@ -39,13 +55,57 @@ model User {
   name         String
   phone        String?
   passwordHash String? /// never store plain passwords
-  role         Role     @default(STUDENT)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  role         Role       @default(STUDENT)
+  status       UserStatus @default(ACTIVE)
+
+  /// Sign-in safety: counts wrong passwords in a row, and blocks sign-in until `lockedUntil` passes.
+  failedLoginCount Int       @default(0)
+  lockedUntil      DateTime?
+  lastLoginAt      DateTime?
+
+  /// When the person accepted the Terms and Privacy Policy while creating the account.
+  termsAcceptedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   assignedEnquiries Enquiry[]
+  sessions          Session[]
 
   @@index([role])
+  @@index([status])
+}
+
+/// One signed-in browser. The cookie holds a random token; only its SHA-256 fingerprint is stored here, so a
+/// copy of this table cannot be used to sign in. Deleting the row signs the browser out.
+model Session {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  tokenHash  String   @unique
+  /// The latest moment this session can ever be used, however active the person is.
+  expiresAt  DateTime
+  /// Last time it was used. A session left unused for too long also stops working.
+  lastSeenAt DateTime @default(now())
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// A permanent record of who did what and when (sign-ins, failures, sign-ups). It never holds passwords,
+/// tokens or contact details. Rows are only ever added.
+model AuditLog {
+  id        String   @id @default(cuid())
+  /// The user involved, if known. Kept as plain text (no link) so the history survives if a user is removed.
+  actorId   String?
+  action    String
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([actorId])
+  @@index([action, createdAt])
 }
 
 /// A lead coming from the website enquiry form.
@@ -64,9 +124,34 @@ model Enquiry {
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
+  consents ConsentRecord[]
+
   @@index([status])
   @@index([assignedToId])
   @@index([createdAt])
+}
+
+/// Proof that a person agreed to be contacted: which channel, for what, under which wording, and when.
+/// Outreach must check for an active record (withdrawnAt is empty) before contacting. Never edited:
+/// withdrawing consent sets `withdrawnAt`.
+model ConsentRecord {
+  id          String         @id @default(cuid())
+  enquiryId   String
+  enquiry     Enquiry        @relation(fields: [enquiryId], references: [id])
+  channel     ConsentChannel
+  /// What the person agreed to, in plain words.
+  purpose     String
+  /// Which version of the consent wording was on screen, e.g. "enquiry-form-v1".
+  textVersion String
+  /// Where it was given, e.g. "website".
+  source      String?
+  givenAt     DateTime       @default(now())
+  withdrawnAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([enquiryId])
+  @@index([channel, withdrawnAt])
 }
 
 /// A college or university listing.

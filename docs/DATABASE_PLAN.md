@@ -1,7 +1,10 @@
 # Database Plan — College Today
 
-> Planning document only. **No database is connected and no tables exist.** The starter `prisma/schema.prisma` currently has
-> `User`, `Enquiry`, `College`. Everything below is a proposal to be approved before it is built (Roadmap phases 4-7).
+> **Status (2 Dec 2026): Part 1 of the database work is built and tested on a LOCAL database only.** Tables made by the first migration
+> (`20261202164537_init_users_enquiries_consent`): `User` (with sign-in safety fields), `Enquiry`, `ConsentRecord` (one row per channel: CALL, WHATSAPP, SMS,
+> EMAIL, with wording version and time) and `College`. **No database exists on the live site yet and no migration has been run there.**
+> Part 2 added `Session` and `AuditLog` and `User.termsAcceptedAt` (migration `20261202170024_add_sessions_audit_terms`); see `AUTH_PLAN.md`.
+> The rest of this file is the proposal for later phases (roadmap phases 6-7).
 
 ## 1. Principles
 

@@ -11,17 +11,20 @@ export function validateEnquiry(values: EnquiryPayload): EnquiryErrors {
 
   if (!name) errors.fullName = "Please enter your full name.";
   else if (name.length < 3) errors.fullName = "Name must be at least 3 characters.";
+  else if (name.length > 100) errors.fullName = "Name must be under 100 characters.";
 
   const phone = values.phone.replace(/[\s-]/g, "");
   if (!phone) errors.phone = "Please enter your mobile number.";
   else if (!PHONE_RE.test(phone)) errors.phone = "Enter a valid 10-digit Indian mobile number.";
 
   if (!values.email.trim()) errors.email = "Please enter your email address.";
-  else if (!EMAIL_RE.test(values.email.trim())) errors.email = "Enter a valid email address.";
+  else if (!EMAIL_RE.test(values.email.trim()) || values.email.trim().length > 190) errors.email = "Enter a valid email address.";
 
   if (!values.course) errors.course = "Please select a course of interest.";
+  else if (values.course.length > 100) errors.course = "Course name is too long.";
 
   if (!values.city.trim()) errors.city = "Please enter your city.";
+  else if (values.city.trim().length > 100) errors.city = "City must be under 100 characters.";
 
   if (values.message && values.message.length > 500)
     errors.message = "Message must be under 500 characters.";

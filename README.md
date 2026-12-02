@@ -42,15 +42,30 @@ The public website works **without any database**. You do not need a `.env` file
 | `npm run typecheck` | Check the TypeScript code for mistakes |
 | `npm run import:colleges` | Load colleges from `data/colleges.csv` into the site |
 
-## 3. Set up the database (do this later, when you are ready)
+## 3. The database
 
-1. Create a MySQL database (on Hostinger: **hPanel → Databases → MySQL Databases**).
-2. Copy the template: `copy .env.example .env` (Windows) or `cp .env.example .env` (Mac/Linux).
-3. Open `.env` and replace `DATABASE_URL` with your real details:
-   `mysql://USERNAME:PASSWORD@HOST:3306/DATABASE_NAME`
-4. Create the tables: `npm run db:migrate` (while developing) or `npm run db:deploy` (on the server).
-5. Check it: start the site and open <http://localhost:3000/api/health>. It should say
-   `"databaseConfigured": true`.
+Two databases are used, and they must never be mixed up:
+
+| Where | Which database | How tables are made |
+| --- | --- | --- |
+| **Your computer** (practice) | `college_today_dev` in XAMPP (MariaDB), user `ct_dev` limited to it | `npm run db:migrate` (also needs `college_today_shadow`, a scratch copy Prisma uses to check changes) |
+| **The live site** (Hostinger) | a MySQL database you create in hPanel | `npm run db:deploy`, **only after a backup and with the owner's approval** |
+
+**On your computer.** Copy `.env.example` to `.env` and fill in `DATABASE_URL` and `SHADOW_DATABASE_URL`
+(`mysql://USER:PASSWORD@127.0.0.1:3306/DATABASE_NAME`). Then `npm run db:migrate`. To let the website form send
+real enquiries to this database, add `NEXT_PUBLIC_API_BASE_URL=/api` and restart. Open <http://localhost:3000/api/health>:
+it should say `"database": "ok"`.
+
+**On the live site** (do this step by step with Claude, never alone):
+1. hPanel → **Databases → MySQL Databases**: create a database and a user, and note the details.
+2. hPanel → your Node.js app → **Environment variables**: add `DATABASE_URL` (never in Git).
+3. Take a database backup, then run `npm run db:deploy` once.
+4. Only then add `NEXT_PUBLIC_API_BASE_URL=/api` and rebuild. Until it is set, the website form stays in demo mode and sends nothing.
+
+Tables today: `User`, `Session`, `AuditLog`, `Enquiry`, `ConsentRecord` (proof of consent, one row per channel) and `College`.
+
+**First administrator** (after the tables exist; the password is typed privately in the terminal, never in a file or in chat):
+`npm run admin:create -- --email you@example.com --name "Your Name"`. Details and safety rules: `docs/AUTH_PLAN.md`.
 
 **Never commit `.env` to Git or share it.** It is already listed in `.gitignore`.
 
@@ -113,10 +128,10 @@ All API replies use the same shape (see `src/lib/api-response.ts`):
 
 Current endpoints:
 
-- `GET /api/health` – is the app alive, and is the database configured?
-- `POST /api/enquiries` – saves a website enquiry. Returns `503` until `DATABASE_URL` is set.
-  The website form keeps working in demo mode until you connect it (set
-  `NEXT_PUBLIC_API_BASE_URL` to `/api`, a later task).
+- `GET /api/health` – is the app alive, is the database configured, and does it answer (`database`: `ok`, `error` or `not-configured`)?
+- `POST /api/enquiries` – saves a website enquiry together with its consent records. Returns `503` until `DATABASE_URL` is set.
+  Safety limits: 5 enquiries an hour per visitor and 300 an hour for the whole site (`429`), bodies over 10,000 characters are refused (`413`),
+  and every field is checked on the server. The website form stays in demo mode until `NEXT_PUBLIC_API_BASE_URL` is set to `/api`.
 
 ## 6. Design system
 
@@ -136,8 +151,9 @@ Colours are defined once in `src/app/globals.css`:
 
 ## 8. Not done yet / pending
 
-- Login for admin and students (Task 2 and later)
-- Saving enquiries to the database from the website form (needs your MySQL details)
+- Login is built and tested locally (see `docs/AUTH_PLAN.md`). On the live site `/admin` and `/student` stay closed until a database is connected
+- Password reset by email, email verification and two-step sign-in for staff
+- Switching the live website form to the real database (needs the Hostinger database, a backup and your approval)
 - Admin screens for leads, students, colleges and commissions
 - Student portal screens
 - Deployment to Hostinger (not started; do this only when you decide)

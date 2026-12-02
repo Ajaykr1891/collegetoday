@@ -26,5 +26,15 @@ export function parseEnquiry(
 
   const errors = validateEnquiry(value);
   const fields = Object.fromEntries(Object.entries(errors).filter(([, v]) => v)) as Record<string, string>;
-  return Object.keys(fields).length ? { ok: false, fields } : { ok: true, value };
+  if (Object.keys(fields).length) return { ok: false, fields };
+
+  // Store one clean form of each value so the same person is easy to recognise later.
+  return {
+    ok: true,
+    value: {
+      ...value,
+      email: value.email.toLowerCase(),
+      phone: `+91${value.phone.replace(/[\s-]/g, "").slice(-10)}`,
+    },
+  };
 }

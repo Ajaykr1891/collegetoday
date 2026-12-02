@@ -1,4 +1,7 @@
+import type { Role } from "@prisma/client";
 import { PortalShell, type PortalNavGroup } from "@/components/layout/PortalShell";
+import { ADMIN_ONLY_PREFIXES, roleLabel } from "@/server/auth/access";
+import { requireUserFor } from "@/server/auth/current-user";
 
 const groups: PortalNavGroup[] = [
   { items: [{ label: "Dashboard", href: "/admin", icon: "dashboard" }] },
@@ -75,14 +78,25 @@ const groups: PortalNavGroup[] = [
   },
 ];
 
-export default function AdminPortalLayout({ children }: { children: React.ReactNode }) {
+/** A counsellor does not see the parts of the menu that only an administrator may open. */
+const visibleGroups = (role: Role | undefined): PortalNavGroup[] =>
+  role === "ADMIN" || role === undefined
+    ? groups
+    : groups
+        .map((g) => ({ ...g, items: g.items.filter((i) => !ADMIN_ONLY_PREFIXES.some((p) => i.href === p || i.href.startsWith(`${p}/`))) }))
+        .filter((g) => g.items.length > 0);
+
+export default async function AdminPortalLayout({ children }: { children: React.ReactNode }) {
+  // With a database this sends signed-out people to the login page. Without one (your own computer) the sample screens stay open.
+  const user = await requireUserFor("admin");
   return (
     <PortalShell
       title="Admin"
-      groups={groups}
-      user={{ name: "Demo Admin", role: "Administrator" }}
+      groups={visibleGroups(user?.role)}
+      user={user ? { name: user.name, role: roleLabel(user.role) } : { name: "Demo Admin", role: "Administrator" }}
       notificationsHref="/admin/notifications"
       homeHref="/admin"
+      loginHref="/admin/login"
     >
       {children}
     </PortalShell>

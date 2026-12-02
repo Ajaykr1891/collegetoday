@@ -200,6 +200,18 @@ All records are fictional DEMO data. Tested on the production build: every route
 
 Rules checked: directory pages are `noindex` while only DEMO records exist; an inactive listing has no public page; the Sponsored block sits above and apart from the organic list; no rating or ranking exists; unknown facts show "Not provided".
 
+## Real sign-in (local database only) — see `AUTH_PLAN.md`
+
+| Item | Where | Built | Tested |
+| --- | --- | --- | --- |
+| Admin and counsellor login, sign out | `/admin/login` | ✅ | ✅ (browser and 71 automatic checks) |
+| Student registration, login, sign out | `/student/register`, `/student/login` | ✅ | ✅ |
+| Role rules (admin-only pages hidden and blocked for counsellors) | `/admin/*` | ✅ | ✅ |
+| Forgot password | `/student/forgot-password` | tells the truth: email reset is not available yet | ✅ |
+| Live site | `/admin`, `/student` | closed ("not found") until a database exists there | ✅ (simulated without a database) |
+
+The pages inside the portals still show sample (DEMO) data; only the name, email and phone of the signed-in person are real.
+
 ## Smart Guide chat (free, no AI service) — see `CHAT_GUIDE_PLAN.md`
 
 | Item | Where | Completed | Tested | Responsive |

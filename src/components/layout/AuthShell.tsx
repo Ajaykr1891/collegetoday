@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { Logo } from "./Logo";
-import { DemoNotice } from "@/components/ui/Demo";
+import { Alert } from "@/components/ui/Alert";
 
 /**
- * Split-screen frame for sign-in style pages (student now, admin later).
- * Left: brand panel (hidden on phones). Right: the form. Every page that uses
- * it shows the demo notice, because no real sign-in exists yet.
+ * Split-screen frame for the sign-in pages (student and staff).
+ * Left: brand panel (hidden on phones). Right: the form, with a short safety reminder above it.
  */
 export function AuthShell({
   heading,
@@ -39,7 +38,7 @@ export function AuthShell({
           <Link href="/" className="text-sm font-semibold text-navy-600 hover:text-navy-900">Back to site</Link>
         </div>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
-          <div className="mb-6"><DemoNotice>No real sign-in exists yet. Please do not type your real password. Nothing you enter here is sent or saved.</DemoNotice></div>
+          <div className="mb-6"><Alert variant="info" title="Keep your password private">Never share it with anyone, not even College Today staff. We will never ask for it by phone, WhatsApp or email.</Alert></div>
           {children}
           <p className="mt-8 hidden text-center text-sm text-navy-500 lg:block"><Link href="/" className="font-semibold hover:text-navy-900">← Back to website</Link></p>
         </div>

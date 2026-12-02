@@ -6,11 +6,11 @@ import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import {
   Bell, BookOpen, Building2, Megaphone, Tag, CalendarDays, ChartColumn, ClipboardList, Columns3, FileText, Globe,
-  GraduationCap, Handshake, Heart, LayoutDashboard, Menu, MessageSquare, Settings, ShieldCheck,
+  GraduationCap, Handshake, Heart, LayoutDashboard, LogOut, Menu, MessageSquare, Settings, ShieldCheck,
   Upload, User, Users, Wallet, X, type LucideIcon,
 } from "lucide-react";
 import { Logo } from "./Logo";
-import { DemoBadge, DemoNotice } from "@/components/ui/Demo";
+import { DemoNotice } from "@/components/ui/Demo";
 
 // Icons are referenced by NAME so server-rendered layouts can pass them to this
 // client component (React cannot send component functions across that boundary).
@@ -50,6 +50,7 @@ export function PortalShell({
   user,
   notificationsHref,
   homeHref,
+  loginHref,
   bellIndicator,
   children,
 }: {
@@ -58,6 +59,8 @@ export function PortalShell({
   user: PortalUser;
   notificationsHref: string;
   homeHref: string;
+  /** Where the person lands after signing out. */
+  loginHref: string;
   /** Optional marker drawn on the bell (for example an unread dot). Nothing is drawn if omitted. */
   bellIndicator?: React.ReactNode;
   children: React.ReactNode;
@@ -89,6 +92,14 @@ export function PortalShell({
       document.body.style.overflow = "";
     };
   }, [open]);
+
+  const [signingOut, setSigningOut] = useState(false);
+  async function signOut() {
+    setSigningOut(true);
+    // Ask the server to end the session first; a full page load then shows the login screen.
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+    window.location.assign(loginHref);
+  }
 
   const isActive = (href: string) =>
     pathname === href || (href !== homeHref && pathname.startsWith(`${href}/`));
@@ -172,9 +183,19 @@ export function PortalShell({
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-navy-900 text-xs font-bold text-white" aria-hidden>{initials}</span>
               <span className="hidden leading-tight sm:block">
                 <span className="block text-sm font-bold text-navy-900">{user.name}</span>
-                <span className="block text-[11px] text-navy-600">{user.role} <DemoBadge /></span>
+                <span className="block text-[11px] text-navy-600">{user.role}</span>
               </span>
             </div>
+            <button
+              type="button"
+              onClick={signOut}
+              disabled={signingOut}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold text-navy-700 transition hover:bg-navy-50 disabled:opacity-60"
+            >
+              <LogOut className="h-5 w-5" aria-hidden />
+              <span className="hidden sm:inline">{signingOut ? "Signing out…" : "Sign out"}</span>
+              <span className="sr-only sm:hidden">Sign out</span>
+            </button>
           </div>
         </header>
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 outline-none sm:px-6 sm:py-8">
