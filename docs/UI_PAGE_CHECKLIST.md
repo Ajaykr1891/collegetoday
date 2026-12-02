@@ -175,6 +175,40 @@ Honesty rules in the admin console: nothing is saved or sent (every outcome says
 Ad rules verified in Milestone 4 on the production build: every ad shows a visible "Sponsored" label; ads that are expired, paused, scheduled, pending, draft or rejected never appear on any public page; targeted ads appear only where the page context matches (course pages, Bihar state page) and untargeted ads appear everywhere else; paid ads sit in their own labelled block and never inside the organic college lists; the ad form rejects ranking/guarantee wording and bad dates; a payment becomes Confirmed only with an amount, date and reference.
 Note: a banner's destination may be a full https:// address or an internal path starting with "/" (the demo uses internal college pages).
 
+## College Directory (Milestone 7 addition) — see `COLLEGE_DIRECTORY_PLAN.md` and `COLLEGE_DATA_IMPORT_AUDIT.md`
+
+All records are fictional DEMO data. Tested on the production build: every route returns the expected status; filters, sort, search, forms, the import wizard (real 8-row sample and the DEMO sample) and the campus-aware duplicate checks were exercised in the browser; layout checked at 320, 375, 768, 1024 and 1280 px with no sideways scroll, one `h1`, labelled controls. Not tested: real screen readers, real phones.
+
+| Page | Route | Completed | Tested | Responsive |
+| --- | --- | --- | --- | --- |
+| All private colleges (15 filters, 5 sorts) | `/private-colleges` | ✅ | ✅ | ✅ |
+| Private colleges by state (index and page) | `/private-colleges/states`, `/private-colleges/[state]` | ✅ | ✅ | ✅ |
+| Private colleges by city (index and page) | `/private-colleges/cities`, `/private-colleges/[state]/[city]` | ✅ | ✅ | ✅ |
+| Private colleges by course (index and page; engineering, medical, management, law, pharmacy, nursing, polytechnic and more) | `/private-colleges/courses`, `/private-colleges/course/[course]` | ✅ | ✅ | ✅ |
+| Private universities | `/private-universities` | ✅ | ✅ | ✅ |
+| College or university profile | `/college/[slug]` | ✅ | ✅ | ✅ |
+| Admin: All colleges, Private colleges, Private universities | `/admin/directory`, `/private`, `/universities` | ✅ | ✅ | ✅ |
+| Admin: Add college, Edit college | `/admin/directory/new`, `/admin/directory/[id]/edit` | ✅ | ✅ | ✅ |
+| Admin: College verification | `/admin/directory/verification` | ✅ | ✅ | ✅ |
+| Admin: College data import (CSV wizard, error report) | `/admin/directory/import` | ✅ | ✅ | ✅ |
+| Admin: Duplicate detection (campus-aware) | `/admin/directory/duplicates` | ✅ | ✅ | ✅ |
+| Admin: Missing information | `/admin/directory/missing` | ✅ | ✅ | ✅ |
+| Admin: College update requests | `/admin/directory/requests` | ✅ | ✅ | ✅ (fixed a 266 px overflow found in testing) |
+| Admin: Bulk upload | `/admin/directory/bulk-upload` | ✅ | ✅ | ✅ |
+| Admin: Import history | `/admin/directory/history` | ✅ | ✅ | ✅ |
+| Admin: Data source management | `/admin/directory/sources` | ✅ | ✅ | ✅ |
+
+Rules checked: directory pages are `noindex` while only DEMO records exist; an inactive listing has no public page; the Sponsored block sits above and apart from the organic list; no rating or ranking exists; unknown facts show "Not provided".
+
+## Smart Guide chat (free, no AI service) — see `CHAT_GUIDE_PLAN.md`
+
+| Item | Where | Completed | Tested | Responsive |
+| --- | --- | --- | --- | --- |
+| Chat button and window (`ChatWidget`) | every public page | ✅ | ✅ | ✅ |
+| Answer engine (`src/lib/chat/engine.ts`) | loads on first open | ✅ | ✅ | ✅ |
+
+Tested in the browser on the dev server: 24 sample questions (English, Hinglish, Hindi) across greetings, admission steps, exams, courses, colleges by state and city, fees, scholarships, guarantees, rankings, documents, contact, a phone-number message (refused), a genuine-college question and an unknown question (honest "not sure"); all 32 links the chat can give return 200; Esc closes the chat and returns focus; at 375 px the window fits, does not overlap the WhatsApp button, causes no sideways scroll and every control is at least 44 px. Not tested: real screen readers, real phones, the production build (see the report).
+
 ## Milestone 6 — final UI test (all 89 routes)
 
 | Check | Result |

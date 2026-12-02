@@ -14,6 +14,8 @@ student lead management platform. Tagline: **"Your Dream College, Our Guidance!"
 Today (current state):
 - The UI-first build is in progress. Milestones 1-4 are built with demo data: design system, the full public website (35 pages), the student portal (16 screens), the admin CRM (20 screens) and the Advertisement module. Status: `docs/UI_PAGE_CHECKLIST.md`.
 - Route groups: `(public)`, `(admin)/admin` and `(student)/student` (each with its own `(portal)` and `(auth)` frame).
+- The **All India Private College Directory** (public routes under `/private-colleges`, `/private-universities`, `/college/[slug]`, and the admin "College Directory" module) is built UI-only with fictional DEMO records. Plan and rules: `docs/COLLEGE_DIRECTORY_PLAN.md`. Directory pages stay `noindex` until real, verified records exist.
+- A **free Smart Guide chat** (keyword-based, not an AI service, no key, nothing sent anywhere) sits on every public page. Rules and how to extend it: `docs/CHAT_GUIDE_PLAN.md`. Any paid AI upgrade needs the owner's approval first.
 - A backend skeleton exists (`/api/health`, `/api/enquiries`) and a starter Prisma schema
   (`User`, `Enquiry`, `College`). **No database is connected, no tables are created, nothing is deployed.**
 - 442 universities are imported from the UGC "State Universities" list (as on 16.11.2022).
