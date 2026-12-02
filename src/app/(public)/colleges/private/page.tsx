@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ListingPage } from "@/components/templates/ListingPage";
 import { CollegeCard } from "@/components/ui/CollegeCard";
 import { DemoNotice } from "@/components/ui/Demo";
@@ -28,6 +29,7 @@ export default function PrivateCollegesPage() {
           action={<Button href="/contact#enquiry">Free counselling</Button>}
         />
       )}
+      <p className="text-sm text-navy-700">Looking for private colleges across India? Try the new <Link href="/private-colleges" className="font-semibold text-navy-500 underline">Private College Directory</Link>, with filters for state, city, course and more.</p>
       <div className="mt-10"><DemoNotice>The colleges below are fictional samples that show the page layout. They are not real institutions.</DemoNotice></div>
       <h2 className="sr-only">Sample private colleges</h2>
       <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">

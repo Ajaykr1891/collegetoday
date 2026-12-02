@@ -21,6 +21,7 @@ Each milestone ends with a summary, checks, and a wait for owner approval. Page-
 | 4 | Admin CRM UI (20 screens) **plus the Advertisement module** (10 admin screens and 4 public placements; see `ADVERTISEMENT_MODULE_PLAN.md`) | Approved |
 | 5 | Responsive design and interaction audit (`AUDIT_MILESTONE_5.md`) | Approved |
 | 6 | Full UI testing and production build; then owner approval of the whole UI before backend phases | Tested; awaiting owner approval of the whole UI |
+| 7 | **All India Private College Directory** (9 public routes, advanced filters, college profile, 13-screen admin "College Directory" module with CSV import preview; see `COLLEGE_DIRECTORY_PLAN.md`) | Built with DEMO data; awaiting owner approval |
 
 The numbered phases below keep their meaning: Phase 3 (remaining frontend) is delivered through milestones 2-6; Phases 4 onward start only after the UI is approved.
 Advertising is a **new revenue line** (sponsored placements). It adds an `Advertisements` group to the admin sidebar and four labelled public placements, and

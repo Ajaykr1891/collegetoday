@@ -21,6 +21,23 @@ const groups: PortalNavGroup[] = [
     ],
   },
   {
+    heading: "College Directory",
+    items: [
+      { label: "All colleges", href: "/admin/directory", icon: "building" },
+      { label: "Private colleges", href: "/admin/directory/private", icon: "building" },
+      { label: "Private universities", href: "/admin/directory/universities", icon: "graduation" },
+      { label: "Add college", href: "/admin/directory/new", icon: "tag" },
+      { label: "Verification", href: "/admin/directory/verification", icon: "shield" },
+      { label: "Data import", href: "/admin/directory/import", icon: "upload" },
+      { label: "Bulk upload", href: "/admin/directory/bulk-upload", icon: "upload" },
+      { label: "Duplicates", href: "/admin/directory/duplicates", icon: "clipboard" },
+      { label: "Missing information", href: "/admin/directory/missing", icon: "file" },
+      { label: "Update requests", href: "/admin/directory/requests", icon: "message" },
+      { label: "Import history", href: "/admin/directory/history", icon: "calendar" },
+      { label: "Data sources", href: "/admin/directory/sources", icon: "globe" },
+    ],
+  },
+  {
     heading: "Money",
     items: [
       { label: "Commissions", href: "/admin/commissions", icon: "wallet" },
